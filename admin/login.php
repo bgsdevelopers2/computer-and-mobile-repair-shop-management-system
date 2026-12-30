@@ -1,4 +1,37 @@
-<?php require_once __DIR__ . '/../config.php'; ?>
+<?php
+require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/inc/sess_auth.php';
+
+$loginError = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['username'], $_POST['password'])) {
+    $username = trim((string) $_POST['username']);
+    $password = (string) $_POST['password'];
+
+    if ($username === '' || $password === '') {
+        $loginError = 'Username and password are required.';
+    } else {
+        $res = $conn->fetchOne('SELECT * FROM users WHERE username = ? LIMIT 1', [$username]);
+        if (!$res || !password_verify($password, (string) ($res['password'] ?? ''))) {
+            $loginError = 'Incorrect username or password';
+        } elseif ((int) ($res['status'] ?? 0) !== 1) {
+            $loginError = 'Your Account is not yet verified.';
+        } else {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_regenerate_id(true);
+            }
+            unset($_SESSION['userdata']);
+            foreach ($res as $k => $v) {
+                if (!is_numeric($k) && $k !== 'password') {
+                    $_settings->set_userdata($k, $v);
+                }
+            }
+            $_settings->set_userdata('login_type', 1);
+            $conn->execute("UPDATE users SET last_login = datetime('now') WHERE id = ?", [(int) $res['id']]);
+            redirect('admin/index.php');
+        }
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en" class="" style="height: auto;">
 <?php require_once __DIR__ . '/inc/header.php'; ?>
@@ -46,7 +79,10 @@
             <h4 class="text-purple text-center"><b>Login</b></h4>
           </div>
           <div class="card-body rounded-0">
-            <form id="login-frm" action="" method="post">
+            <form id="login-frm" action="<?= e(base_url . 'admin/login.php') ?>" method="post">
+              <?php if ($loginError !== ''): ?>
+                <div class="alert alert-danger text-white err_msg"><i class="fa fa-exclamation-triangle"></i> <?= e($loginError) ?></div>
+              <?php endif; ?>
               <div class="input-group mb-3">
                 <input type="text" class="form-control" autofocus name="username" placeholder="Username" required>
                 <div class="input-group-append">

@@ -35,10 +35,10 @@
       <?php if ((int) $_settings->userdata('id') > 0): ?>
         <span class="mx-2"><img src="<?= e(validate_image((string) $_settings->userdata('avatar'))) ?>" alt="User Avatar" id="student-img-avatar"></span>
         <span class="mx-2">Howdy, <?= e($_settings->userdata('username') ?: 'User') ?></span>
-        <span class="mx-2"><a href="<?= e(base_url . 'admin/') ?>" class="text-dark">Dashboard</a></span>
+        <span class="mx-2"><a href="<?= e(base_url . 'admin/index.php') ?>" class="text-dark">Dashboard</a></span>
         <span class="mx-1"><a href="<?= e(base_url . 'classes/Login.php?f=logout') ?>" title="Logout"><i class="fa fa-power-off"></i></a></span>
       <?php else: ?>
-        <a href="./admin" class="mx-2 text-dark">Admin Login</a>
+        <a href="<?= e(base_url . 'admin/login.php') ?>" class="mx-2 text-dark">Admin Login</a>
       <?php endif; ?>
     </div>
   </div>

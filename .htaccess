@@ -20,4 +20,8 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^(includes|database|\.git)(/|$) - [F,L,NC]
+
+    # Ensure /admin without trailing slash never leaks internal container port
+    RewriteCond %{HTTP:X-Forwarded-Proto} =https [NC]
+    RewriteRule ^admin$ https://%{HTTP_HOST}/admin/ [R=301,L]
 </IfModule>

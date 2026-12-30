@@ -13,7 +13,9 @@ if (!defined('base_url')) {
         define('base_url', rtrim($configuredBaseUrl, '/') . '/');
     } else {
         $scheme = is_https_request() ? 'https' : 'http';
-        $host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        $host = !empty($_SERVER['HTTP_X_FORWARDED_HOST'])
+            ? (string) $_SERVER['HTTP_X_FORWARDED_HOST']
+            : (!empty($_SERVER['HTTP_HOST']) ? (string) $_SERVER['HTTP_HOST'] : 'localhost');
         // Take first host if reverse proxy sends comma-separated list
         if (strpos($host, ',') !== false) {
             $host = trim(explode(',', $host)[0]);
