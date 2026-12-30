@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: rsms-repair-shop
+    runtime: docker
+    plan: free
+    healthCheckPath: /health.php
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: CF_ACCOUNT_ID
+        sync: false
+      - key: CF_API_TOKEN
+        sync: false
+      - key: CF_D1_DATABASE_ID
+        sync: false
